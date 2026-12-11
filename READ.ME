@@ -1,0 +1,23 @@
+# Live Weather & City Comparison Tool
+
+A Python command-line application that fetches real-time weather data across multiple cities using REST APIs, compares temperatures, and logs search history locally in JSON format.
+
+## Features
+- **Chained REST API Integration:** Resolves city names to geographic coordinates via the Open-Meteo Geocoding API and retrieves live temperature, humidity, and wind speed from the Open-Meteo Forecast API.
+- **Multi-City Comparison:** Displays a formatted comparison table and identifies the hottest city, coolest city, and temperature spread.
+- **Persistent History:** Automatically logs timestamped comparisons to `history.json` for later review.
+- **Resilient Error Handling:** Gracefully handles invalid city inputs, network timeouts, and missing local history files.
+
+## Tech Stack
+- **Language:** Python 3.14
+- **Libraries:** `requests`, `json`, `datetime`, `pathlib`
+- **APIs:** Open-Meteo Geocoding & Weather Forecast REST APIs
+
+## Setup & Usage
+```bash
+git clone <your-repo-url>
+cd Weather-Comparator
+python -m venv venv
+.\venv\Scripts\Activate.ps1
+pip install -r requirements.txt
+python weather.py

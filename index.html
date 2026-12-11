@@ -1,0 +1,966 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>OBSERVATORY // Live Weather &amp; City Comparison Tool</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            void: '#090D16',
+            midnight: '#0F1626',
+            panel: '#131C31',
+            cyanpulse: '#38BDF8',
+            amberheat: '#F59E0B',
+            starlight: '#F1F5F9',
+            mist: '#94A3B8'
+          },
+          fontFamily: {
+            serif: ['"Instrument Serif"', 'Georgia', 'serif'],
+            sans: ['"Inter"', 'system-ui', 'sans-serif'],
+            mono: ['"JetBrains Mono"', 'monospace']
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    /* Subtle Observatory Coordinate Grid & Radial Glow */
+    .observatory-bg {
+      background-color: #090D16;
+      background-image:
+        radial-gradient(circle at 18% 12%, rgba(56, 189, 248, 0.11), transparent 38%),
+        radial-gradient(circle at 84% 20%, rgba(245, 158, 11, 0.09), transparent 40%),
+        linear-gradient(to right, rgba(148, 163, 184, 0.05) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(148, 163, 184, 0.05) 1px, transparent 1px);
+      background-size: 100% 100%, 100% 100%, 44px 44px, 44px 44px;
+    }
+    .glass-card {
+      background: linear-gradient(145deg, rgba(19, 28, 49, 0.78), rgba(15, 22, 38, 0.92));
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+    }
+  </style>
+</head>
+<body class="observatory-bg text-starlight font-sans antialiased selection:bg-cyanpulse selection:text-void min-h-screen flex flex-col">
+
+  <!-- Top Observatory Telemetry Header -->
+  <header class="border-b border-white/10 bg-void/80 backdrop-blur-xl sticky top-0 z-40">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
+      <div class="flex items-center gap-3.5">
+        <!-- Orbital Telemetry Emblem -->
+        <div class="w-9 h-9 rounded-full border border-cyanpulse/40 bg-cyanpulse/10 flex items-center justify-center relative shadow-[0_0_20px_rgba(56,189,248,0.25)]">
+          <span class="w-2.5 h-2.5 rounded-full bg-cyanpulse animate-pulse"></span>
+          <span class="absolute inset-1 rounded-full border border-amberheat/30"></span>
+        </div>
+        <div>
+          <div class="flex items-center gap-2.5">
+            <span class="font-mono text-xs font-bold tracking-[0.24em] text-starlight uppercase">ATMOS // OBSERVATORY</span>
+            <span class="hidden sm:inline-block font-mono text-[10px] px-2.5 py-0.5 rounded-full bg-cyanpulse/15 text-cyanpulse border border-cyanpulse/30 uppercase tracking-wider">Python + REST API</span>
+          </div>
+          <p class="font-mono text-[11px] text-mist hidden md:block">Dual-Endpoint Geocoding &amp; Forecast Telemetry Engine</p>
+        </div>
+      </div>
+
+      <!-- Interactive Mode Switcher -->
+      <nav class="flex items-center bg-midnight p-1 rounded-full border border-white/10" aria-label="Primary Mode Switcher">
+        <button id="tab-comparator" onclick="switchView('comparator')" class="px-3.5 sm:px-4 py-1.5 rounded-full font-mono text-xs font-semibold transition-all bg-cyanpulse text-void shadow-[0_0_16px_rgba(56,189,248,0.4)] cursor-pointer">
+          01. LIVE COMPARATOR
+        </button>
+        <button id="tab-blueprint" onclick="switchView('blueprint')" class="px-3.5 sm:px-4 py-1.5 rounded-full font-mono text-xs font-medium transition-all text-mist hover:text-starlight cursor-pointer">
+          02. SYSTEM BLUEPRINT
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Main Observatory Container -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12">
+
+    <!-- Editorial Observatory Hero -->
+    <section class="border-b border-white/10 pb-8 sm:pb-10 mb-8 sm:mb-10">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-end">
+        <div class="lg:col-span-8">
+          <div class="inline-flex items-center gap-2 font-mono text-[11px] uppercase tracking-[0.2em] text-amberheat mb-3">
+            <span class="w-1.5 h-1.5 rounded-full bg-amberheat"></span>
+            <span>Open-Meteo Chained Telemetry Pipeline</span>
+          </div>
+          <h1 class="font-serif text-4xl sm:text-6xl lg:text-[66px] leading-[0.98] tracking-tight text-starlight">
+            Atmospheric <span class="italic font-normal text-cyanpulse">Telemetry</span> &amp; Thermal Delta Observatory
+          </h1>
+        </div>
+        <div class="lg:col-span-4 lg:border-l lg:border-white/10 lg:pl-6">
+          <p class="text-sm text-mist leading-relaxed mb-4">
+            Interactive web showcase mirroring our Python CLI architecture. Enter cities worldwide to execute live coordinate resolution, chain atmospheric forecast payloads, inspect HTTP telemetry steps, and export persistent JSON logs.
+          </p>
+          <div class="flex flex-wrap items-center gap-2 font-mono text-[11px] text-starlight/90">
+            <span class="px-2.5 py-1 rounded-md bg-panel border border-cyanpulse/25 text-cyanpulse">GET /v1/search</span>
+            <span class="text-mist">→</span>
+            <span class="px-2.5 py-1 rounded-md bg-panel border border-amberheat/25 text-amberheat">GET /v1/forecast</span>
+            <span class="text-mist">→</span>
+            <span class="px-2.5 py-1 rounded-md bg-panel border border-white/15">history.json</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- MODE 1: LIVE ATMOSPHERIC COMPARATOR                       -->
+    <!-- ========================================================= -->
+    <section id="view-comparator" class="space-y-8">
+
+      <!-- Query Console & Presets -->
+      <div class="glass-card rounded-2xl border border-white/15 p-5 sm:p-7 shadow-2xl">
+        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 mb-5">
+          <div>
+            <span class="font-mono text-[11px] uppercase tracking-[0.2em] text-cyanpulse block">Coordinate &amp; Telemetry Probe</span>
+            <h2 class="font-serif text-2xl sm:text-3xl text-starlight">Multi-City Atmospheric Comparison</h2>
+          </div>
+
+          <!-- Instant One-Click Preset Chips -->
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="font-mono text-[11px] text-mist mr-1">PRESETS:</span>
+            <button onclick="applyPreset('Tirupati, Bengaluru, Hyderabad, Chennai')" class="px-3 py-1.5 rounded-full font-mono text-xs bg-void/80 hover:bg-cyanpulse hover:text-void text-starlight border border-white/15 transition-colors cursor-pointer">
+              South India Quad
+            </button>
+            <button onclick="applyPreset('Reykjavik, Tokyo, Dubai, London')" class="px-3 py-1.5 rounded-full font-mono text-xs bg-void/80 hover:bg-cyanpulse hover:text-void text-starlight border border-white/15 transition-colors cursor-pointer">
+              Global Extremes
+            </button>
+            <button onclick="applyPreset('Leh, New Delhi, Mumbai, Kolkata')" class="px-3 py-1.5 rounded-full font-mono text-xs bg-void/80 hover:bg-cyanpulse hover:text-void text-starlight border border-white/15 transition-colors cursor-pointer">
+              Thermal Gradient
+            </button>
+          </div>
+        </div>
+
+        <!-- City Input Bar -->
+        <form id="compare-form" class="flex flex-col sm:flex-row gap-3">
+          <div class="relative flex-1">
+            <label for="city-input" class="sr-only">Cities separated by commas</label>
+            <input
+              id="city-input"
+              type="text"
+              value="Tirupati, Bengaluru, Hyderabad, Chennai"
+              placeholder="Enter cities separated by commas (e.g., Tirupati, Bengaluru, Hyderabad, Chennai)"
+              class="w-full bg-void/90 border border-white/20 focus:border-cyanpulse focus:ring-2 focus:ring-cyanpulse/25 focus:outline-none rounded-xl px-4 py-3.5 font-mono text-sm text-starlight placeholder:text-mist/50"
+            />
+          </div>
+          <button
+            id="submit-btn"
+            type="submit"
+            class="px-6 py-3.5 rounded-xl bg-cyanpulse hover:bg-amberheat text-void font-mono text-xs font-bold uppercase tracking-[0.14em] transition-all shadow-[0_0_24px_rgba(56,189,248,0.3)] hover:shadow-[0_0_24px_rgba(245,158,11,0.4)] flex items-center justify-center gap-2 shrink-0 cursor-pointer"
+          >
+            <span id="btn-label">Run Telemetry Comparison</span>
+            <span aria-hidden="true">↗</span>
+          </button>
+        </form>
+
+        <!-- Live API Chain Inspector -->
+        <div class="mt-5 pt-4 border-t border-white/10">
+          <div class="flex flex-wrap items-center justify-between gap-2 font-mono text-xs mb-3">
+            <div class="flex items-center gap-2">
+              <span id="status-dot" class="w-2 h-2 rounded-full bg-emerald-400"></span>
+              <span id="status-text" class="text-starlight/90">Telemetry links nominal — awaiting query execution.</span>
+            </div>
+            <span id="api-latency" class="text-[11px] text-cyanpulse"></span>
+          </div>
+
+          <!-- Real HTTP Chaining Trace Log -->
+          <div id="chain-inspector" class="bg-void/95 rounded-xl border border-white/10 p-3.5 font-mono text-[11px] space-y-1.5 max-h-36 overflow-y-auto">
+            <div class="text-mist">// Live REST API Chain Inspector will trace Step 1 (Geocoding) → Step 2 (Forecast) requests here...</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Summary KPI Telemetry Strip -->
+      <div id="delta-panel" class="hidden grid grid-cols-1 md:grid-cols-3 gap-4">
+        <!-- Thermal Peak (Hottest) -->
+        <div class="glass-card rounded-2xl p-5 sm:p-6 border border-amberheat/40 shadow-[0_0_30px_rgba(245,158,11,0.08)]">
+          <div class="flex items-center justify-between font-mono text-[11px] uppercase tracking-[0.18em] text-amberheat mb-3">
+            <span>▲ Thermal Peak (Max)</span>
+            <span id="hottest-coords" class="text-mist">--</span>
+          </div>
+          <div class="flex items-baseline justify-between gap-2">
+            <h3 id="hottest-city" class="font-serif text-3xl sm:text-4xl text-starlight truncate">--</h3>
+            <span id="hottest-temp" class="font-mono text-3xl sm:text-4xl font-bold text-amberheat tabular-nums">--°C</span>
+          </div>
+          <p id="hottest-meta" class="font-mono text-xs text-mist mt-2">Humidity --% · Wind -- km/h</p>
+        </div>
+
+        <!-- Thermal Low (Coolest) -->
+        <div class="glass-card rounded-2xl p-5 sm:p-6 border border-cyanpulse/40 shadow-[0_0_30px_rgba(56,189,248,0.08)]">
+          <div class="flex items-center justify-between font-mono text-[11px] uppercase tracking-[0.18em] text-cyanpulse mb-3">
+            <span>▼ Thermal Low (Min)</span>
+            <span id="coolest-coords" class="text-mist">--</span>
+          </div>
+          <div class="flex items-baseline justify-between gap-2">
+            <h3 id="coolest-city" class="font-serif text-3xl sm:text-4xl text-starlight truncate">--</h3>
+            <span id="coolest-temp" class="font-mono text-3xl sm:text-4xl font-bold text-cyanpulse tabular-nums">--°C</span>
+          </div>
+          <p id="coolest-meta" class="font-mono text-xs text-mist mt-2">Humidity --% · Wind -- km/h</p>
+        </div>
+
+        <!-- Thermal Spread (Delta) -->
+        <div class="glass-card rounded-2xl p-5 sm:p-6 border border-white/15 flex flex-col justify-between">
+          <div class="flex items-center justify-between font-mono text-[11px] uppercase tracking-[0.18em] text-mist mb-3">
+            <span>Δ Thermal Spread</span>
+            <span class="text-starlight/70">MAX − MIN</span>
+          </div>
+          <div class="flex items-baseline justify-between gap-2">
+            <span class="font-serif text-2xl sm:text-3xl italic text-starlight">Gradient</span>
+            <span id="temp-delta" class="font-mono text-3xl sm:text-4xl font-bold text-starlight tabular-nums">--°C</span>
+          </div>
+          <div class="w-full h-2 rounded-full bg-void border border-white/10 mt-3 overflow-hidden">
+            <div id="delta-bar" class="h-full bg-gradient-to-r from-cyanpulse to-amberheat rounded-full transition-all duration-500" style="width: 50%"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Visual Temperature Comparison Bar Spectrum -->
+      <div id="spectrum-panel" class="hidden glass-card rounded-2xl border border-white/15 p-5 sm:p-6">
+        <div class="flex items-center justify-between mb-4">
+          <span class="font-mono text-xs uppercase tracking-[0.2em] text-cyanpulse">Relative Thermal Bar Comparison (°C)</span>
+          <span class="font-mono text-[11px] text-mist">Normalized Station Scale</span>
+        </div>
+        <div id="spectrum-bars" class="space-y-3"></div>
+      </div>
+
+      <!-- City Telemetry Cards Grid -->
+      <div>
+        <div class="flex items-center justify-between mb-4">
+          <h3 class="font-mono text-xs uppercase tracking-[0.2em] text-mist">Station Telemetry Readouts</h3>
+          <span id="station-count" class="font-mono text-xs text-cyanpulse font-medium">0 Stations</span>
+        </div>
+
+        <div id="cities-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-5">
+          <!-- Dynamically populated -->
+        </div>
+      </div>
+
+      <!-- Persistent Search History Drawer / Panel -->
+      <div class="glass-card rounded-2xl border border-white/15 p-5 sm:p-7">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 mb-5 border-b border-white/10">
+          <div>
+            <div class="flex items-center gap-2.5">
+              <span class="font-mono text-xs font-bold uppercase tracking-[0.2em] text-starlight">history.json // Persistent Archive</span>
+              <span id="history-badge" class="font-mono text-[11px] px-2.5 py-0.5 rounded-full bg-cyanpulse/15 text-cyanpulse border border-cyanpulse/30">0 runs</span>
+            </div>
+            <p class="text-xs text-mist mt-1">Click any past snapshot to reload those cities into the comparator, or export the exact Python-compatible <code class="font-mono text-starlight">history.json</code> schema.</p>
+          </div>
+          <div class="flex items-center gap-2">
+            <button onclick="exportHistoryJson()" class="px-3.5 py-2 rounded-xl font-mono text-xs bg-cyanpulse/15 hover:bg-cyanpulse hover:text-void text-cyanpulse border border-cyanpulse/30 transition-colors cursor-pointer">
+              Download history.json
+            </button>
+            <button onclick="clearHistoryLog()" class="px-3.5 py-2 rounded-xl font-mono text-xs text-amberheat hover:bg-amberheat hover:text-void border border-amberheat/30 transition-colors cursor-pointer">
+              Clear
+            </button>
+          </div>
+        </div>
+
+        <div id="history-list" class="space-y-2.5 max-h-72 overflow-y-auto pr-1">
+          <!-- Dynamically populated -->
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- MODE 2: SYSTEM BLUEPRINT & PYTHON SOURCE                  -->
+    <!-- ========================================================= -->
+    <section id="view-blueprint" class="hidden space-y-10">
+
+      <!-- 4-Stage Pipeline Diagram -->
+      <div class="glass-card rounded-2xl border border-white/15 p-6 sm:p-8">
+        <div class="mb-6">
+          <span class="font-mono text-[11px] uppercase tracking-[0.2em] text-amberheat">Architectural Blueprint</span>
+          <h2 class="font-serif text-3xl sm:text-4xl text-starlight mt-1">4-Stage Python REST API Pipeline</h2>
+          <p class="text-sm text-mist mt-2 max-w-3xl">
+            Meteorological stations index telemetry by latitude and longitude rather than city names. This Python application chains two sequential REST endpoints, aggregates thermal metrics in linear time, and persists runs to disk.
+          </p>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+          <!-- Stage 1 -->
+          <div class="bg-void/90 rounded-xl border border-cyanpulse/25 p-5 flex flex-col justify-between">
+            <div>
+              <div class="flex items-center justify-between font-mono text-xs text-cyanpulse mb-3">
+                <span>01 // GEOCODING</span>
+                <span>API #1</span>
+              </div>
+              <h3 class="font-serif text-2xl text-starlight mb-2">Coordinate Lookup</h3>
+              <p class="text-xs text-mist leading-relaxed">
+                Queries <code class="font-mono text-cyanpulse bg-panel px-1 py-0.5 rounded">GET /v1/search?name=...</code> to resolve city strings into exact coordinates and country metadata.
+              </p>
+            </div>
+            <div class="mt-4 pt-3 border-t border-white/10 font-mono text-[11px] text-starlight/80">
+              Yields: <span class="text-cyanpulse">{ latitude, longitude }</span>
+            </div>
+          </div>
+
+          <!-- Stage 2 -->
+          <div class="bg-void/90 rounded-xl border border-amberheat/25 p-5 flex flex-col justify-between">
+            <div>
+              <div class="flex items-center justify-between font-mono text-xs text-amberheat mb-3">
+                <span>02 // FORECAST</span>
+                <span>API #2</span>
+              </div>
+              <h3 class="font-serif text-2xl text-starlight mb-2">Telemetry Fetch</h3>
+              <p class="text-xs text-mist leading-relaxed">
+                Passes Stage 01 coordinates into <code class="font-mono text-amberheat bg-panel px-1 py-0.5 rounded">GET /v1/forecast</code> with <code class="font-mono text-starlight">timeout=10</code> and status validation.
+              </p>
+            </div>
+            <div class="mt-4 pt-3 border-t border-white/10 font-mono text-[11px] text-starlight/80">
+              Yields: <span class="text-amberheat">{ temp, humidity, wind }</span>
+            </div>
+          </div>
+
+          <!-- Stage 3 -->
+          <div class="bg-void/90 rounded-xl border border-white/15 p-5 flex flex-col justify-between">
+            <div>
+              <div class="flex items-center justify-between font-mono text-xs text-starlight mb-3">
+                <span>03 // AGGREGATE</span>
+                <span>O(n)</span>
+              </div>
+              <h3 class="font-serif text-2xl text-starlight mb-2">Min/Max Thermal Delta</h3>
+              <p class="text-xs text-mist leading-relaxed">
+                Stores normalized dicts in a list and uses <code class="font-mono text-cyanpulse bg-panel px-1 py-0.5 rounded">max()</code> and <code class="font-mono text-cyanpulse bg-panel px-1 py-0.5 rounded">min()</code> with lambda keys to compute thermal spread.
+              </p>
+            </div>
+            <div class="mt-4 pt-3 border-t border-white/10 font-mono text-[11px] text-starlight/80">
+              Metric: <span class="text-starlight">Hottest − Coolest (°C)</span>
+            </div>
+          </div>
+
+          <!-- Stage 4 -->
+          <div class="bg-void/90 rounded-xl border border-emerald-500/25 p-5 flex flex-col justify-between">
+            <div>
+              <div class="flex items-center justify-between font-mono text-xs text-emerald-400 mb-3">
+                <span>04 // PERSIST</span>
+                <span>DISK I/O</span>
+              </div>
+              <h3 class="font-serif text-2xl text-starlight mb-2">Local JSON Storage</h3>
+              <p class="text-xs text-mist leading-relaxed">
+                Appends timestamped comparison runs to <code class="font-mono text-emerald-400 bg-panel px-1 py-0.5 rounded">history.json</code> via <code class="font-mono text-starlight">pathlib</code> and <code class="font-mono text-starlight">json.dump()</code>.
+              </p>
+            </div>
+            <div class="mt-4 pt-3 border-t border-white/10 font-mono text-[11px] text-starlight/80">
+              Schema: <span class="text-emerald-400">{ timestamp, cities[] }</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 3 Interview-Ready Engineering Highlight Cards -->
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+        <div class="glass-card rounded-2xl border border-cyanpulse/25 p-6">
+          <span class="font-mono text-[11px] text-cyanpulse uppercase tracking-widest">Engineering Highlight 01</span>
+          <h3 class="font-serif text-2xl text-starlight mt-2 mb-2">Sequential API Chaining</h3>
+          <p class="text-xs text-mist leading-relaxed">
+            Demonstrates real-world REST orchestration where the JSON response from an upstream Geocoding service dynamically parameterizes downstream Forecast queries without hardcoded coordinates.
+          </p>
+        </div>
+
+        <div class="glass-card rounded-2xl border border-amberheat/25 p-6">
+          <span class="font-mono text-[11px] text-amberheat uppercase tracking-widest">Engineering Highlight 02</span>
+          <h3 class="font-serif text-2xl text-starlight mt-2 mb-2">Resilient Fault Isolation</h3>
+          <p class="text-xs text-mist leading-relaxed">
+            Every HTTP call enforces <code class="font-mono text-starlight">timeout=10</code> and <code class="font-mono text-starlight">response.raise_for_status()</code> inside <code class="font-mono text-amberheat">try/except RequestException</code>. Invalid city inputs return <code class="font-mono text-amberheat">None</code> without halting valid comparisons.
+          </p>
+        </div>
+
+        <div class="glass-card rounded-2xl border border-emerald-500/25 p-6">
+          <span class="font-mono text-[11px] text-emerald-400 uppercase tracking-widest">Engineering Highlight 03</span>
+          <h3 class="font-serif text-2xl text-starlight mt-2 mb-2">O(n) List-of-Dict Aggregation</h3>
+          <p class="text-xs text-mist leading-relaxed">
+            Normalizes heterogeneous API fields into uniform Python dictionaries, enabling single-pass <code class="font-mono text-emerald-400">min()</code>/<code class="font-mono text-emerald-400">max()</code> evaluation and clean JSON serialization.
+          </p>
+        </div>
+      </div>
+
+      <!-- Syntax-Highlighted Python Source Code Viewer -->
+      <div class="bg-void rounded-2xl border border-white/15 overflow-hidden shadow-2xl">
+        <div class="px-5 py-3.5 bg-panel border-b border-white/10 flex flex-wrap items-center justify-between gap-3">
+          <div class="flex items-center gap-3">
+            <div class="flex items-center gap-1.5">
+              <span class="w-3 h-3 rounded-full bg-rose-500"></span>
+              <span class="w-3 h-3 rounded-full bg-amberheat"></span>
+              <span class="w-3 h-3 rounded-full bg-emerald-400"></span>
+            </div>
+            <span class="font-mono text-xs text-starlight">Weather-Comparator / <strong class="text-cyanpulse">weather.py</strong></span>
+          </div>
+
+          <button
+            id="copy-code-btn"
+            onclick="copyPythonSource()"
+            class="px-4 py-1.5 rounded-lg bg-cyanpulse hover:bg-amberheat text-void font-mono text-xs font-bold transition-colors cursor-pointer"
+          >
+            Copy weather.py
+          </button>
+        </div>
+
+        <pre class="p-5 sm:p-6 overflow-x-auto font-mono text-xs sm:text-[13px] leading-relaxed text-starlight/90"><code id="python-source-code"><span class="text-cyanpulse">import</span> json
+<span class="text-cyanpulse">from</span> datetime <span class="text-cyanpulse">import</span> datetime
+<span class="text-cyanpulse">from</span> pathlib <span class="text-cyanpulse">import</span> Path
+<span class="text-cyanpulse">import</span> requests
+
+HISTORY_FILE = Path(__file__).resolve().parent / <span class="text-amberheat">"history.json"</span>
+
+
+<span class="text-cyanpulse">def</span> <span class="text-emerald-400">get_city_weather</span>(city_name: <span class="text-cyanpulse">str</span>):
+    <span class="text-mist">"""Fetch live weather for a city using Open-Meteo's Geocoding and Forecast REST APIs."""</span>
+    geo_url = <span class="text-amberheat">"https://geocoding-api.open-meteo.com/v1/search"</span>
+    geo_params = {<span class="text-amberheat">"name"</span>: city_name, <span class="text-amberheat">"count"</span>: 1, <span class="text-amberheat">"language"</span>: <span class="text-amberheat">"en"</span>, <span class="text-amberheat">"format"</span>: <span class="text-amberheat">"json"</span>}
+
+    <span class="text-cyanpulse">try</span>:
+        geo_response = requests.get(geo_url, params=geo_params, timeout=10)
+        geo_response.raise_for_status()
+        geo_data = geo_response.json()
+    <span class="text-cyanpulse">except</span> requests.RequestException <span class="text-cyanpulse">as</span> error:
+        <span class="text-cyanpulse">print</span>(<span class="text-amberheat">f"Network error while searching for '{city_name}': {error}"</span>)
+        <span class="text-cyanpulse">return None</span>
+
+    results = geo_data.get(<span class="text-amberheat">"results"</span>)
+    <span class="text-cyanpulse">if not</span> results:
+        <span class="text-cyanpulse">print</span>(<span class="text-amberheat">f"City not found: '{city_name}'"</span>)
+        <span class="text-cyanpulse">return None</span>
+
+    location = results[0]
+    latitude = location[<span class="text-amberheat">"latitude"</span>]
+    longitude = location[<span class="text-amberheat">"longitude"</span>]
+    resolved_name = <span class="text-amberheat">f"{location['name']}, {location.get('country', '')}"</span>.strip(<span class="text-amberheat">", "</span>)
+
+    weather_url = <span class="text-amberheat">"https://api.open-meteo.com/v1/forecast"</span>
+    weather_params = {
+        <span class="text-amberheat">"latitude"</span>: latitude,
+        <span class="text-amberheat">"longitude"</span>: longitude,
+        <span class="text-amberheat">"current"</span>: <span class="text-amberheat">"temperature_2m,relative_humidity_2m,wind_speed_10m"</span>
+    }
+
+    <span class="text-cyanpulse">try</span>:
+        weather_response = requests.get(weather_url, params=weather_params, timeout=10)
+        weather_response.raise_for_status()
+        weather_data = weather_response.json()
+    <span class="text-cyanpulse">except</span> requests.RequestException <span class="text-cyanpulse">as</span> error:
+        <span class="text-cyanpulse">print</span>(<span class="text-amberheat">f"Network error while fetching weather for '{resolved_name}': {error}"</span>)
+        <span class="text-cyanpulse">return None</span>
+
+    current = weather_data.get(<span class="text-amberheat">"current"</span>, {})
+    <span class="text-cyanpulse">return</span> {
+        <span class="text-amberheat">"city"</span>: resolved_name,
+        <span class="text-amberheat">"temperature_c"</span>: current.get(<span class="text-amberheat">"temperature_2m"</span>),
+        <span class="text-amberheat">"humidity_percent"</span>: current.get(<span class="text-amberheat">"relative_humidity_2m"</span>),
+        <span class="text-amberheat">"wind_kmh"</span>: current.get(<span class="text-amberheat">"wind_speed_10m"</span>)
+    }
+
+
+<span class="text-cyanpulse">def</span> <span class="text-emerald-400">compare_cities</span>(city_names: <span class="text-cyanpulse">list</span>[<span class="text-cyanpulse">str</span>]) -> <span class="text-cyanpulse">list</span>[<span class="text-cyanpulse">dict</span>]:
+    <span class="text-mist">"""Fetch live weather for multiple cities and print a comparison summary."""</span>
+    results = []
+    <span class="text-cyanpulse">for</span> name <span class="text-cyanpulse">in</span> city_names:
+        clean_name = name.strip()
+        <span class="text-cyanpulse">if not</span> clean_name:
+            <span class="text-cyanpulse">continue</span>
+        weather = get_city_weather(clean_name)
+        <span class="text-cyanpulse">if</span> weather:
+            results.append(weather)
+
+    <span class="text-cyanpulse">if not</span> results:
+        <span class="text-cyanpulse">print</span>(<span class="text-amberheat">"\nNo valid city data retrieved."</span>)
+        <span class="text-cyanpulse">return</span> []
+
+    <span class="text-cyanpulse">if</span> <span class="text-cyanpulse">len</span>(results) >= 2:
+        hottest = <span class="text-cyanpulse">max</span>(results, key=<span class="text-cyanpulse">lambda</span> x: x[<span class="text-amberheat">"temperature_c"</span>])
+        coolest = <span class="text-cyanpulse">min</span>(results, key=<span class="text-cyanpulse">lambda</span> x: x[<span class="text-amberheat">"temperature_c"</span>])
+        diff = <span class="text-cyanpulse">round</span>(hottest[<span class="text-amberheat">"temperature_c"</span>] - coolest[<span class="text-amberheat">"temperature_c"</span>], 1)
+        <span class="text-cyanpulse">print</span>(<span class="text-amberheat">f"Hottest : {hottest['city']} ({hottest['temperature_c']}°C)"</span>)
+        <span class="text-cyanpulse">print</span>(<span class="text-amberheat">f"Coolest : {coolest['city']} ({coolest['temperature_c']}°C)"</span>)
+        <span class="text-cyanpulse">print</span>(<span class="text-amberheat">f"Difference: {diff}°C"</span>)
+
+    <span class="text-cyanpulse">return</span> results
+
+
+<span class="text-cyanpulse">def</span> <span class="text-emerald-400">save_to_history</span>(results: <span class="text-cyanpulse">list</span>[<span class="text-cyanpulse">dict</span>]):
+    <span class="text-mist">"""Append the latest comparison results with a timestamp to history.json."""</span>
+    <span class="text-cyanpulse">if not</span> results:
+        <span class="text-cyanpulse">return</span>
+
+    history = []
+    <span class="text-cyanpulse">if</span> HISTORY_FILE.exists():
+        <span class="text-cyanpulse">try</span>:
+            <span class="text-cyanpulse">with open</span>(HISTORY_FILE, <span class="text-amberheat">"r"</span>, encoding=<span class="text-amberheat">"utf-8"</span>) <span class="text-cyanpulse">as</span> file:
+                history = json.load(file)
+        <span class="text-cyanpulse">except</span> (json.JSONDecodeError, OSError):
+            history = []
+
+    entry = {
+        <span class="text-amberheat">"timestamp"</span>: datetime.now().strftime(<span class="text-amberheat">"%Y-%m-%d %H:%M:%S"</span>),
+        <span class="text-amberheat">"cities"</span>: results
+    }
+    history.append(entry)
+
+    <span class="text-cyanpulse">with open</span>(HISTORY_FILE, <span class="text-amberheat">"w"</span>, encoding=<span class="text-amberheat">"utf-8"</span>) <span class="text-cyanpulse">as</span> file:
+        json.dump(history, file, indent=2)
+
+
+<span class="text-cyanpulse">def</span> <span class="text-emerald-400">view_history</span>():
+    <span class="text-mist">"""Read and display saved weather comparisons from history.json."""</span>
+    <span class="text-cyanpulse">if not</span> HISTORY_FILE.exists():
+        <span class="text-cyanpulse">print</span>(<span class="text-amberheat">"\nNo history found yet. Run a comparison first!"</span>)
+        <span class="text-cyanpulse">return</span>
+
+    <span class="text-cyanpulse">with open</span>(HISTORY_FILE, <span class="text-amberheat">"r"</span>, encoding=<span class="text-amberheat">"utf-8"</span>) <span class="text-cyanpulse">as</span> file:
+        history = json.load(file)
+
+    <span class="text-cyanpulse">for</span> index, entry <span class="text-cyanpulse">in</span> <span class="text-cyanpulse">enumerate</span>(history, start=1):
+        city_summary = <span class="text-amberheat">", "</span>.join(
+            <span class="text-amberheat">f"{c['city']} ({c['temperature_c']}°C)"</span> <span class="text-cyanpulse">for</span> c <span class="text-cyanpulse">in</span> entry.get(<span class="text-amberheat">"cities"</span>, [])
+        )
+        <span class="text-cyanpulse">print</span>(<span class="text-amberheat">f"{index}. [{entry['timestamp']}] -> {city_summary}"</span>)
+
+
+<span class="text-cyanpulse">def</span> <span class="text-emerald-400">main</span>():
+    <span class="text-cyanpulse">while True</span>:
+        <span class="text-cyanpulse">print</span>(<span class="text-amberheat">"\n=== Live Weather & City Comparison Tool ==="</span>)
+        <span class="text-cyanpulse">print</span>(<span class="text-amberheat">"1. Compare live weather for cities"</span>)
+        <span class="text-cyanpulse">print</span>(<span class="text-amberheat">"2. View past search history"</span>)
+        <span class="text-cyanpulse">print</span>(<span class="text-amberheat">"3. Exit"</span>)
+        choice = <span class="text-cyanpulse">input</span>(<span class="text-amberheat">"Choose an option (1-3): "</span>).strip()
+
+        <span class="text-cyanpulse">if</span> choice == <span class="text-amberheat">"1"</span>:
+            raw_input = <span class="text-cyanpulse">input</span>(<span class="text-amberheat">"Enter cities separated by commas: "</span>)
+            results = compare_cities(raw_input.split(<span class="text-amberheat">","</span>))
+            save_to_history(results)
+        <span class="text-cyanpulse">elif</span> choice == <span class="text-amberheat">"2"</span>:
+            view_history()
+        <span class="text-cyanpulse">elif</span> choice == <span class="text-amberheat">"3"</span>:
+            <span class="text-cyanpulse">break</span>
+
+
+<span class="text-cyanpulse">if</span> __name__ == <span class="text-amberheat">"__main__"</span>:
+    main()</code></pre>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Observatory Footer -->
+  <footer class="border-t border-white/10 py-6 mt-12 bg-void/60">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-3 font-mono text-xs text-mist">
+      <span>WEATHER-COMPARATOR // DARK ATMOSPHERIC OBSERVATORY</span>
+      <span>TELEMETRY SOURCE: OPEN-METEO PUBLIC REST APIS</span>
+    </div>
+  </footer>
+
+  <!-- Custom Non-Blocking Toast Notification -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 transform translate-y-20 opacity-0 transition-all duration-300 pointer-events-none">
+    <div class="bg-panel text-starlight px-4 py-3 rounded-xl shadow-2xl border border-cyanpulse/40 font-mono text-xs flex items-center gap-2.5">
+      <span class="w-2 h-2 rounded-full bg-cyanpulse"></span>
+      <span id="toast-message">Notification</span>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = 'observatory_weather_history_v1';
+
+    // Non-blocking toast message box
+    function showToast(message) {
+      const toast = document.getElementById('toast');
+      const msgEl = document.getElementById('toast-message');
+      msgEl.textContent = message;
+      toast.classList.remove('translate-y-20', 'opacity-0');
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => {
+        toast.classList.add('translate-y-20', 'opacity-0');
+      }, 3000);
+    }
+
+    // Switch active mode tab
+    function switchView(viewName) {
+      const compView = document.getElementById('view-comparator');
+      const blueView = document.getElementById('view-blueprint');
+      const compTab = document.getElementById('tab-comparator');
+      const blueTab = document.getElementById('tab-blueprint');
+
+      if (viewName === 'comparator') {
+        compView.classList.remove('hidden');
+        blueView.classList.add('hidden');
+        compTab.className = 'px-3.5 sm:px-4 py-1.5 rounded-full font-mono text-xs font-semibold transition-all bg-cyanpulse text-void shadow-[0_0_16px_rgba(56,189,248,0.4)] cursor-pointer';
+        blueTab.className = 'px-3.5 sm:px-4 py-1.5 rounded-full font-mono text-xs font-medium transition-all text-mist hover:text-starlight cursor-pointer';
+      } else {
+        compView.classList.add('hidden');
+        blueView.classList.remove('hidden');
+        blueTab.className = 'px-3.5 sm:px-4 py-1.5 rounded-full font-mono text-xs font-semibold transition-all bg-cyanpulse text-void shadow-[0_0_16px_rgba(56,189,248,0.4)] cursor-pointer';
+        compTab.className = 'px-3.5 sm:px-4 py-1.5 rounded-full font-mono text-xs font-medium transition-all text-mist hover:text-starlight cursor-pointer';
+      }
+    }
+
+    // Apply preset city list and run comparison
+    function applyPreset(cityString) {
+      document.getElementById('city-input').value = cityString;
+      runComparison(cityString);
+    }
+
+    // Append a live trace line to the HTTP Chain Inspector
+    function appendTraceLog(htmlLine) {
+      const inspector = document.getElementById('chain-inspector');
+      const row = document.createElement('div');
+      row.innerHTML = htmlLine;
+      inspector.appendChild(row);
+      inspector.scrollTop = inspector.scrollHeight;
+    }
+
+    // Dual-endpoint REST API chaining matching Python's get_city_weather(city_name)
+    async function getCityWeather(cityName) {
+      const geoUrl = `https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(cityName)}&count=1&language=en&format=json`;
+      const geoRes = await fetch(geoUrl);
+      if (!geoRes.ok) throw new Error(`Geocoding HTTP ${geoRes.status}`);
+      const geoData = await geoRes.json();
+
+      if (!geoData.results || geoData.results.length === 0) {
+        appendTraceLog(`<span class="text-amberheat">[WARN]</span> GET /v1/search?name=${cityName} → <span class="text-amberheat">0 matches (Skipped)</span>`);
+        return { error: true, query: cityName };
+      }
+
+      const loc = geoData.results[0];
+      const resolvedName = [loc.name, loc.country].filter(Boolean).join(', ');
+      const lat = Number(loc.latitude.toFixed(2));
+      const lon = Number(loc.longitude.toFixed(2));
+
+      appendTraceLog(`<span class="text-cyanpulse">[STEP 1]</span> GET /v1/search?name=${cityName} → Resolved <span class="text-starlight">${resolvedName}</span> (${lat}, ${lon})`);
+
+      const weatherUrl = `https://api.open-meteo.com/v1/forecast?latitude=${loc.latitude}&longitude=${loc.longitude}&current=temperature_2m,relative_humidity_2m,wind_speed_10m`;
+      const weatherRes = await fetch(weatherUrl);
+      if (!weatherRes.ok) throw new Error(`Forecast HTTP ${weatherRes.status}`);
+      const weatherData = await weatherRes.json();
+      const current = weatherData.current || {};
+
+      appendTraceLog(`<span class="text-emerald-400">[STEP 2]</span> GET /v1/forecast?lat=${lat}&amp;lon=${lon} → <span class="text-starlight">${current.temperature_2m}°C</span>, ${current.relative_humidity_2m}% RH, ${current.wind_speed_10m} km/h`);
+
+      return {
+        error: false,
+        city: resolvedName,
+        latitude: lat,
+        longitude: lon,
+        temperature_c: current.temperature_2m,
+        humidity_percent: current.relative_humidity_2m,
+        wind_kmh: current.wind_speed_10m
+      };
+    }
+
+    // Render telemetry cards, KPIs, and visual temperature comparison bars
+    function renderResults(validResults, invalidQueries) {
+      const grid = document.getElementById('cities-grid');
+      const countEl = document.getElementById('station-count');
+      const deltaPanel = document.getElementById('delta-panel');
+      const spectrumPanel = document.getElementById('spectrum-panel');
+      const spectrumBars = document.getElementById('spectrum-bars');
+
+      grid.innerHTML = '';
+      spectrumBars.innerHTML = '';
+      countEl.textContent = `${validResults.length} Active Station${validResults.length === 1 ? '' : 's'}`;
+
+      if (validResults.length === 0) {
+        deltaPanel.classList.add('hidden');
+        spectrumPanel.classList.add('hidden');
+        grid.innerHTML = `
+          <div class="col-span-full glass-card rounded-2xl border border-white/15 p-8 text-center">
+            <p class="font-serif text-2xl text-starlight mb-1">No Valid Meteorological Stations Found</p>
+            <p class="font-mono text-xs text-mist">Verify city spelling (e.g., "Tirupati, Bengaluru, Hyderabad, Chennai") and retry.</p>
+          </div>
+        `;
+        return;
+      }
+
+      // Compute thermal extremes
+      let hottest = validResults[0];
+      let coolest = validResults[0];
+      validResults.forEach(item => {
+        if (item.temperature_c > hottest.temperature_c) hottest = item;
+        if (item.temperature_c < coolest.temperature_c) coolest = item;
+      });
+
+      if (validResults.length >= 2) {
+        const diff = (hottest.temperature_c - coolest.temperature_c).toFixed(1);
+
+        document.getElementById('hottest-city').textContent = hottest.city.split(',')[0];
+        document.getElementById('hottest-coords').textContent = `${hottest.latitude}°, ${hottest.longitude}°`;
+        document.getElementById('hottest-temp').textContent = `${hottest.temperature_c}°C`;
+        document.getElementById('hottest-meta').textContent = `Humidity ${hottest.humidity_percent}% · Wind ${hottest.wind_kmh} km/h`;
+
+        document.getElementById('coolest-city').textContent = coolest.city.split(',')[0];
+        document.getElementById('coolest-coords').textContent = `${coolest.latitude}°, ${coolest.longitude}°`;
+        document.getElementById('coolest-temp').textContent = `${coolest.temperature_c}°C`;
+        document.getElementById('coolest-meta').textContent = `Humidity ${coolest.humidity_percent}% · Wind ${coolest.wind_kmh} km/h`;
+
+        document.getElementById('temp-delta').textContent = `${diff}°C`;
+        const pct = Math.min(100, Math.max(14, (parseFloat(diff) / 25) * 100));
+        document.getElementById('delta-bar').style.width = `${pct}%`;
+
+        deltaPanel.classList.remove('hidden');
+      } else {
+        deltaPanel.classList.add('hidden');
+      }
+
+      // Render Visual Temperature Comparison Bars
+      const temps = validResults.map(r => r.temperature_c);
+      const minScale = Math.min(...temps, 0);
+      const maxScale = Math.max(...temps, 40);
+      const span = Math.max(1, maxScale - minScale);
+
+      spectrumPanel.classList.remove('hidden');
+      validResults.forEach(item => {
+        const widthPct = Math.min(100, Math.max(10, ((item.temperature_c - minScale) / span) * 100));
+        const isHot = validResults.length >= 2 && item.city === hottest.city && hottest.temperature_c !== coolest.temperature_c;
+        const isCool = validResults.length >= 2 && item.city === coolest.city && hottest.temperature_c !== coolest.temperature_c;
+        const barColor = isHot
+          ? 'from-amberheat to-orange-400'
+          : isCool
+            ? 'from-cyanpulse to-sky-300'
+            : 'from-cyanpulse/80 to-amberheat/80';
+
+        const barRow = document.createElement('div');
+        barRow.className = 'grid grid-cols-12 items-center gap-3 font-mono text-xs';
+        barRow.innerHTML = `
+          <div class="col-span-4 sm:col-span-3 truncate text-starlight">${item.city.split(',')[0]}</div>
+          <div class="col-span-6 sm:col-span-7 h-2.5 rounded-full bg-void border border-white/10 overflow-hidden">
+            <div class="h-full rounded-full bg-gradient-to-r ${barColor} transition-all duration-500" style="width: ${widthPct}%"></div>
+          </div>
+          <div class="col-span-2 text-right font-semibold tabular-nums ${isHot ? 'text-amberheat' : isCool ? 'text-cyanpulse' : 'text-starlight'}">${item.temperature_c}°C</div>
+        `;
+        spectrumBars.appendChild(barRow);
+      });
+
+      // Render City Telemetry Cards
+      validResults.forEach((item, idx) => {
+        const isHot = validResults.length >= 2 && item.city === hottest.city && hottest.temperature_c !== coolest.temperature_c;
+        const isCool = validResults.length >= 2 && item.city === coolest.city && hottest.temperature_c !== coolest.temperature_c;
+
+        let badgeHtml = `<span class="font-mono text-[10px] px-2.5 py-0.5 rounded-full bg-void border border-white/15 text-mist">STATION 0${idx + 1}</span>`;
+        let borderClass = 'border-white/15';
+        if (isHot) {
+          badgeHtml = `<span class="font-mono text-[10px] px-2.5 py-0.5 rounded-full bg-amberheat text-void font-bold">▲ PEAK TEMP</span>`;
+          borderClass = 'border-amberheat/60 shadow-[0_0_25px_rgba(245,158,11,0.14)]';
+        } else if (isCool) {
+          badgeHtml = `<span class="font-mono text-[10px] px-2.5 py-0.5 rounded-full bg-cyanpulse text-void font-bold">▼ LOWEST TEMP</span>`;
+          borderClass = 'border-cyanpulse/60 shadow-[0_0_25px_rgba(56,189,248,0.14)]';
+        }
+
+        const card = document.createElement('article');
+        card.className = `glass-card rounded-2xl border ${borderClass} p-5 flex flex-col justify-between transition-transform hover:-translate-y-1`;
+        card.innerHTML = `
+          <div>
+            <div class="flex items-center justify-between gap-2 mb-3">
+              ${badgeHtml}
+              <span class="font-mono text-[11px] text-mist tabular-nums">${item.latitude}°, ${item.longitude}°</span>
+            </div>
+            <h4 class="font-serif text-2xl sm:text-3xl text-starlight leading-tight">${item.city}</h4>
+          </div>
+
+          <div class="my-5 py-4 border-y border-white/10 flex items-baseline justify-between">
+            <span class="font-mono text-xs uppercase tracking-wider text-mist">Temp</span>
+            <span class="font-mono text-4xl font-bold tabular-nums ${isHot ? 'text-amberheat' : isCool ? 'text-cyanpulse' : 'text-starlight'}">${item.temperature_c}<span class="text-xl font-normal text-mist">°C</span></span>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2.5 font-mono text-xs">
+            <div class="bg-void/80 rounded-xl p-3 border border-white/10">
+              <span class="text-[10px] uppercase text-mist block mb-0.5">Humidity</span>
+              <span class="font-semibold text-starlight tabular-nums">${item.humidity_percent}%</span>
+            </div>
+            <div class="bg-void/80 rounded-xl p-3 border border-white/10">
+              <span class="text-[10px] uppercase text-mist block mb-0.5">Wind</span>
+              <span class="font-semibold text-starlight tabular-nums">${item.wind_kmh} km/h</span>
+            </div>
+          </div>
+        `;
+        grid.appendChild(card);
+      });
+
+      if (invalidQueries.length > 0) {
+        showToast(`Skipped unresolved input: ${invalidQueries.join(', ')}`);
+      }
+    }
+
+    // Save run matching Python's exact history.json schema: { timestamp, cities: [...] }
+    function saveRunToHistory(validResults) {
+      if (!validResults || validResults.length === 0) return;
+      let history = [];
+      try {
+        history = JSON.parse(localStorage.getItem(STORAGE_KEY)) || [];
+      } catch {
+        history = [];
+      }
+
+      const now = new Date();
+      const timestamp = now.getFullYear() + '-' +
+        String(now.getMonth() + 1).padStart(2, '0') + '-' +
+        String(now.getDate()).padStart(2, '0') + ' ' +
+        String(now.getHours()).padStart(2, '0') + ':' +
+        String(now.getMinutes()).padStart(2, '0') + ':' +
+        String(now.getSeconds()).padStart(2, '0');
+
+      history.unshift({
+        timestamp,
+        cities: validResults.map(({ city, temperature_c, humidity_percent, wind_kmh }) => ({
+          city,
+          temperature_c,
+          humidity_percent,
+          wind_kmh
+        }))
+      });
+
+      history = history.slice(0, 25);
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(history));
+      renderHistory();
+    }
+
+    // Reload a past snapshot into the comparator
+    function reloadHistoryRun(index) {
+      let history = [];
+      try {
+        history = JSON.parse(localStorage.getItem(STORAGE_KEY)) || [];
+      } catch {
+        history = [];
+      }
+      const entry = history[index];
+      if (!entry) return;
+      const cityList = entry.cities.map(c => c.city.split(',')[0]).join(', ');
+      document.getElementById('city-input').value = cityList;
+      runComparison(cityList);
+    }
+
+    // Render persistent history panel
+    function renderHistory() {
+      const listEl = document.getElementById('history-list');
+      const badgeEl = document.getElementById('history-badge');
+      let history = [];
+      try {
+        history = JSON.parse(localStorage.getItem(STORAGE_KEY)) || [];
+      } catch {
+        history = [];
+      }
+
+      badgeEl.textContent = `${history.length} run${history.length === 1 ? '' : 's'}`;
+
+      if (history.length === 0) {
+        listEl.innerHTML = `<p class="font-mono text-xs text-mist py-3">No saved runs yet. Execute a telemetry comparison above to populate history.json.</p>`;
+        return;
+      }
+
+      listEl.innerHTML = history.map((entry, i) => {
+        const summary = entry.cities.map(c => `${c.city.split(',')[0]} (${c.temperature_c}°C)`).join('  ·  ');
+        return `
+          <div class="bg-void/85 hover:border-cyanpulse/40 rounded-xl px-4 py-3 border border-white/10 flex flex-col sm:flex-row sm:items-center justify-between gap-2 font-mono text-xs transition-colors">
+            <div class="flex items-center gap-2.5">
+              <span class="text-cyanpulse">#${history.length - i}</span>
+              <span class="px-2 py-0.5 rounded bg-panel text-mist text-[11px]">${entry.timestamp}</span>
+              <span class="text-starlight font-medium truncate">${summary}</span>
+            </div>
+            <button onclick="reloadHistoryRun(${i})" class="self-start sm:self-auto px-2.5 py-1 rounded-lg bg-panel hover:bg-cyanpulse hover:text-void text-cyanpulse text-[11px] transition-colors cursor-pointer shrink-0">
+              Reload ↻
+            </button>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // Export formatted history.json matching Python schema
+    function exportHistoryJson() {
+      const raw = localStorage.getItem(STORAGE_KEY) || '[]';
+      const parsed = JSON.parse(raw);
+      const blob = new Blob([JSON.stringify(parsed, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'history.json';
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('Downloaded formatted history.json');
+    }
+
+    // Clear history log
+    function clearHistoryLog() {
+      localStorage.removeItem(STORAGE_KEY);
+      renderHistory();
+      showToast('Cleared persistent history log');
+    }
+
+    // Copy weather.py source code with execCommand fallback
+    function copyPythonSource() {
+      const codeText = document.getElementById('python-source-code').innerText;
+      const textarea = document.createElement('textarea');
+      textarea.value = codeText;
+      textarea.style.position = 'fixed';
+      textarea.style.opacity = '0';
+      document.body.appendChild(textarea);
+      textarea.select();
+      try {
+        document.execCommand('copy');
+        showToast('Copied weather.py to clipboard');
+      } catch {
+        showToast('Unable to copy automatically');
+      }
+      document.body.removeChild(textarea);
+    }
+
+    // Main API chaining orchestrator
+    async function runComparison(rawInput) {
+      const cities = rawInput.split(',').map(c => c.trim()).filter(Boolean);
+      const btn = document.getElementById('submit-btn');
+      const btnLabel = document.getElementById('btn-label');
+      const statusDot = document.getElementById('status-dot');
+      const statusText = document.getElementById('status-text');
+      const latencyEl = document.getElementById('api-latency');
+      const inspector = document.getElementById('chain-inspector');
+
+      if (cities.length === 0) {
+        showToast('Please enter at least one city name');
+        return;
+      }
+
+      btn.disabled = true;
+      btnLabel.textContent = 'Chaining Endpoints...';
+      statusDot.className = 'w-2 h-2 rounded-full bg-amberheat animate-ping';
+      statusText.textContent = `Executing sequential REST API chain for ${cities.length} cit${cities.length === 1 ? 'y' : 'ies'}...`;
+      inspector.innerHTML = '';
+
+      const startTime = performance.now();
+      try {
+        const responses = await Promise.all(cities.map(city => getCityWeather(city)));
+        const elapsed = Math.round(performance.now() - startTime);
+
+        const validResults = responses.filter(r => !r.error);
+        const invalidQueries = responses.filter(r => r.error).map(r => r.query);
+
+        renderResults(validResults, invalidQueries);
+        saveRunToHistory(validResults);
+
+        statusDot.className = 'w-2 h-2 rounded-full bg-emerald-400';
+        statusText.textContent = `Chain complete: ${validResults.length * 2} HTTP calls resolved (${validResults.length} geocoded, ${validResults.length} forecast).`;
+        latencyEl.textContent = `LATENCY: ${elapsed} ms`;
+      } catch (err) {
+        statusDot.className = 'w-2 h-2 rounded-full bg-rose-500';
+        statusText.textContent = `Telemetry error: ${err.message}`;
+        latencyEl.textContent = '';
+      } finally {
+        btn.disabled = false;
+        btnLabel.textContent = 'Run Telemetry Comparison';
+      }
+    }
+
+    document.getElementById('compare-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      runComparison(document.getElementById('city-input').value);
+    });
+
+    window.addEventListener('DOMContentLoaded', () => {
+      renderHistory();
+      runComparison(document.getElementById('city-input').value);
+    });
+  </script>
+</body>
+</html>
